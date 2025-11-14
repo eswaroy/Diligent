@@ -56,3 +56,4 @@ reviews(review_id INTEGER PK, user_id INTEGER FK, product_id INTEGER FK, rating 
 ### Requirements
 Python 3.10+, `bash`, and SQLite CLI (bundled with most Python installs). The pipeline script handles the virtual environment and dependency installation automatically.
 
+"# Diligent" 
