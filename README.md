@@ -32,6 +32,21 @@ reviews(review_id INTEGER PK, user_id INTEGER FK, product_id INTEGER FK, rating 
 2. Inspect generated CSVs in `data/` and SQLite database `data/ecom.db`
 3. Review exported metrics in `data/query_result.csv`
 
+### Configuration
+- `src/generate_data.py --seed 42 --end-date 2025-01-01` keeps data deterministic while ensuring timestamps span the prior two years; adjust sizes via `--num-users`, `--num-products`, `--num-orders`, etc.
+- `src/run_pipeline.sh` accepts the `PYTHON` environment variable if you need to point to a specific interpreter (e.g., `PYTHON=python3.11 bash src/run_pipeline.sh`).
+
+### Running Tests
+- Install dependencies: `python -m pip install -r requirements.txt`
+- Execute the suite: `pytest -q`
+  - Tests will regenerate data and re-run ingestion to confirm row counts and referential integrity.
+
+### CI Hints
+- Recommended pipeline steps:
+  1. `bash src/run_pipeline.sh` (ensures data + DB + query output)
+  2. `pytest -q`
+- Cache `.venv` or dependency layers to speed up CI; keep `data/` writable for artifacts but avoid committing regenerated CSVs unless intentionally refreshing fixtures.
+
 ### Repository Layout
 - `src/` – data generation, ingestion, SQL, and pipeline scripts
 - `data/` – generated CSVs, SQLite DB, query outputs

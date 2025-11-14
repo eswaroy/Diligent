@@ -34,6 +34,12 @@ def parse_args() -> argparse.Namespace:
         default=Path("data"),
         help="Directory to write CSV files",
     )
+    parser.add_argument(
+        "--end-date",
+        type=str,
+        default="2025-01-01",
+        help="ISO date marking the end of the 2-year sampling window (default: 2025-01-01)",
+    )
     return parser.parse_args()
 
 
@@ -211,16 +217,17 @@ def main() -> None:
     args = parse_args()
     faker = Faker()
     Faker.seed(args.seed)
+    faker.unique.clear()
     rng = np.random.default_rng(args.seed)
 
-    now = datetime.utcnow()
-    start = now - timedelta(days=730)
+    end = datetime.fromisoformat(args.end_date)
+    start = end - timedelta(days=730)
 
     ensure_output_dir(args.output_dir)
 
-    users = generate_users(rng, faker, args.num_users, start, now)
-    products = generate_products(rng, faker, args.num_products, start, now)
-    orders = generate_orders(rng, users, args.num_orders, now)
+    users = generate_users(rng, faker, args.num_users, start, end)
+    products = generate_products(rng, faker, args.num_products, start, end)
+    orders = generate_orders(rng, users, args.num_orders, end)
     order_items = generate_order_items(rng, products, orders, args.max_items_per_order)
     update_order_totals(orders, order_items)
     reviews = generate_reviews(rng, faker, orders, order_items, args.review_rate)

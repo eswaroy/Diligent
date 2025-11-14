@@ -4,11 +4,24 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
+PY_CMD="${PYTHON:-}"
+if [ -z "$PY_CMD" ]; then
+  if command -v py >/dev/null 2>&1; then
+    PY_CMD="py -3"
+  elif command -v python >/dev/null 2>&1; then
+    PY_CMD="$(command -v python)"
+  elif command -v python3 >/dev/null 2>&1; then
+    PY_CMD="$(command -v python3)"
+  else
+    echo "Python interpreter not found. Set PYTHON env var."
+    exit 1
+  fi
+fi
+
 VENV_DIR="${ROOT_DIR}/.venv"
-PYTHON_BIN="${PYTHON:-python}"
 
 if [ ! -d "$VENV_DIR" ]; then
-  "$PYTHON_BIN" -m venv "$VENV_DIR"
+  eval "$PY_CMD -m venv \"$VENV_DIR\""
 fi
 
 if [ -f "${VENV_DIR}/bin/activate" ]; then
